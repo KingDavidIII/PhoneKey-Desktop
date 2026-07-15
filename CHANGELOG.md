@@ -1,4 +1,20 @@
 # Changelog
+## 5.0.6
+
+### Fixed
+
+- Prevented pairing controls from overlapping the QR code.
+- Improved QR-code visibility and scanning reliability.
+- Corrected DPI-sensitive pairing-panel layout constraints.
+
+## 5.0.5
+
+### Fixed
+
+- Prevented the pairing URL field from overlapping the QR code.
+- Increased the QR quiet zone for more reliable phone scanning.
+- Preserved sharp QR edges during image scaling.
+- Added a dedicated selectable pairing-address field.
 
 ## 5.0.4
 

@@ -1,6 +1,6 @@
 [project]
 name = "phonekey-desktop"
-version = "5.0.4"
+version = "5.0.6"
 description = "Windows desktop receiver for a secure LAN phone keyboard"
 requires-python = ">=3.11"
 
