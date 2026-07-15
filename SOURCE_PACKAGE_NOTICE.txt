@@ -1,0 +1,14 @@
+PHONEKEY DESKTOP 5.0.4 — RELEASE SOURCE PACKAGE
+
+FOR THE DEVELOPER COMPUTER
+1. Extract this archive completely.
+2. Double-click INSTALL_PHONEKEY.bat.
+3. The script creates the build environment, tests, builds, installs, and launches PhoneKey.
+
+FOR END USERS
+Do not distribute this source archive as the normal installer.
+Build the release through GitHub Actions or scripts/build-release.ps1, then distribute:
+  PhoneKeySetup-5.0.4-x64.exe
+
+The finished setup executable contains the Python runtime and all dependencies.
+End users do not install Python.

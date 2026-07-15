@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PhoneKey Pro">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <title>PhoneKey Pro</title>
+</head>
+<body data-connection="offline">
+<!-- PWA install banner (shown automatically on Android Chrome) -->
+<div id="install-banner">
+  <span>Install <strong>PhoneKey Pro</strong> for full-screen use</span>
+  <button class="ibtn" id="install-btn">Install</button>
+  <button class="ibtn sec" id="dismiss-btn">&#10005;</button>
+</div>
+
+<!-- Header -->
+<div class="hd">
+  <div class="logo">&#9000; PhoneKey</div>
+  <div class="st">
+    <div class="dot" id="dot"></div>
+    <span id="stext">Connecting&hellip;</span>
+  </div>
+</div>
+
+<!-- Quick combos -->
+<div class="qbar">
+  <button class="qbtn" data-action="combo" data-key="c" data-modifiers="ctrl">Ctrl+C</button>
+  <button class="qbtn" data-action="combo" data-key="v" data-modifiers="ctrl">Ctrl+V</button>
+  <button class="qbtn" data-action="combo" data-key="z" data-modifiers="ctrl">Ctrl+Z</button>
+  <button class="qbtn" data-action="combo" data-key="y" data-modifiers="ctrl">Ctrl+Y</button>
+  <button class="qbtn" data-action="combo" data-key="a" data-modifiers="ctrl">Ctrl+A</button>
+  <button class="qbtn" data-action="combo" data-key="x" data-modifiers="ctrl">Ctrl+X</button>
+  <button class="qbtn" data-action="combo" data-key="s" data-modifiers="ctrl">Ctrl+S</button>
+  <button class="qbtn" data-action="combo" data-key="tab" data-modifiers="alt">Alt+Tab</button>
+  <button class="qbtn" data-action="combo" data-key="f4" data-modifiers="alt">Alt+F4</button>
+  <button class="qbtn" data-action="key" data-key="win">&#8862; Win</button>
+</div>
+
+<!-- Text blast -->
+<div class="tbar">
+  <input class="tinput" id="ti"
+         placeholder="Type a sentence &rarr; Send to PC&hellip;"
+         autocomplete="off" autocorrect="off" spellcheck="false">
+  <button class="sbtn" id="send-button" data-action="send">Send</button>
+</div>
+
+<!-- Keyboard -->
+<div class="kbwrap">
+
+  <div class="tabs">
+    <div class="tab on" id="t-alpha" data-action="layer" data-layer="alpha">ABC</div>
+    <div class="tab"    id="t-num" data-action="layer" data-layer="num">123</div>
+    <div class="tab"    id="t-sym" data-action="layer" data-layer="sym">!@#</div>
+    <div class="tab"    id="t-fn" data-action="layer" data-layer="fn">Fn / Nav</div>
+  </div>
+
+  <!-- ALPHA -->
+  <div class="layer on" id="l-alpha">
+    <div class="row">
+      <div class="k" data-ch="q" data-action="character">q</div>
+      <div class="k" data-ch="w" data-action="character">w</div>
+      <div class="k" data-ch="e" data-action="character">e</div>
+      <div class="k" data-ch="r" data-action="character">r</div>
+      <div class="k" data-ch="t" data-action="character">t</div>
+      <div class="k" data-ch="y" data-action="character">y</div>
+      <div class="k" data-ch="u" data-action="character">u</div>
+      <div class="k" data-ch="i" data-action="character">i</div>
+      <div class="k" data-ch="o" data-action="character">o</div>
+      <div class="k" data-ch="p" data-action="character">p</div>
+    </div>
+    <div class="row">
+      <div class="k" data-ch="a" data-action="character">a</div>
+      <div class="k" data-ch="s" data-action="character">s</div>
+      <div class="k" data-ch="d" data-action="character">d</div>
+      <div class="k" data-ch="f" data-action="character">f</div>
+      <div class="k" data-ch="g" data-action="character">g</div>
+      <div class="k" data-ch="h" data-action="character">h</div>
+      <div class="k" data-ch="j" data-action="character">j</div>
+      <div class="k" data-ch="k" data-action="character">k</div>
+      <div class="k" data-ch="l" data-action="character">l</div>
+    </div>
+    <div class="row">
+      <div class="k km w15" id="m-shift" data-action="modifier" data-modifier="shift">&#8679; Shift</div>
+      <div class="k" data-ch="z" data-action="character">z</div>
+      <div class="k" data-ch="x" data-action="character">x</div>
+      <div class="k" data-ch="c" data-action="character">c</div>
+      <div class="k" data-ch="v" data-action="character">v</div>
+      <div class="k" data-ch="b" data-action="character">b</div>
+      <div class="k" data-ch="n" data-action="character">n</div>
+      <div class="k" data-ch="m" data-action="character">m</div>
+      <div class="k kd w15" data-action="key" data-key="backspace">&#9003;</div>
+    </div>
+    <div class="row">
+      <div class="k ka" data-ch="," data-action="character">,</div>
+      <div class="k ka" data-ch="." data-action="character">.</div>
+      <div class="k w5 ka" data-action="key" data-key="space">SPACE</div>
+      <div class="k ka" data-ch="-" data-action="character">-</div>
+      <div class="k ka" data-action="key" data-key="enter">&#9166;</div>
+    </div>
+  </div>
+
+  <!-- NUM -->
+  <div class="layer" id="l-num">
+    <div class="row">
+      <div class="k" data-ch="1" data-action="character">1</div>
+      <div class="k" data-ch="2" data-action="character">2</div>
+      <div class="k" data-ch="3" data-action="character">3</div>
+      <div class="k" data-ch="4" data-action="character">4</div>
+      <div class="k" data-ch="5" data-action="character">5</div>
+      <div class="k" data-ch="6" data-action="character">6</div>
+      <div class="k" data-ch="7" data-action="character">7</div>
+      <div class="k" data-ch="8" data-action="character">8</div>
+      <div class="k" data-ch="9" data-action="character">9</div>
+      <div class="k" data-ch="0" data-action="character">0</div>
+    </div>
+    <div class="row">
+      <div class="k" data-ch="/" data-action="character">/</div>
+      <div class="k" data-ch="*" data-action="character">*</div>
+      <div class="k" data-ch="-" data-action="character">-</div>
+      <div class="k" data-ch="+" data-action="character">+</div>
+      <div class="k" data-ch="=" data-action="character">=</div>
+      <div class="k" data-ch="." data-action="character">.</div>
+      <div class="k" data-ch="," data-action="character">,</div>
+      <div class="k" data-ch="%" data-action="character">%</div>
+      <div class="k" data-ch="^" data-action="character">^</div>
+      <div class="k kd" data-action="key" data-key="backspace">&#9003;</div>
+    </div>
+    <div class="row">
+      <div class="k" data-ch="(" data-action="character">(</div>
+      <div class="k" data-ch=")" data-action="character">)</div>
+      <div class="k" data-ch="[" data-action="character">[</div>
+      <div class="k" data-ch="]" data-action="character">]</div>
+      <div class="k" data-ch="{" data-action="character">{</div>
+      <div class="k" data-ch="}" data-action="character">}</div>
+      <div class="k" data-ch="&lt;" data-action="character">&lt;</div>
+      <div class="k" data-ch="&gt;" data-action="character">&gt;</div>
+      <div class="k w2 ka" data-action="key" data-key="enter">&#9166; Enter</div>
+    </div>
+    <div class="row">
+      <div class="k w5 ka" data-action="key" data-key="space">SPACE</div>
+      <div class="k w2 kd" data-action="key" data-key="backspace">&#9003; Back</div>
+    </div>
+  </div>
+
+  <!-- SYM -->
+  <div class="layer" id="l-sym">
+    <div class="row">
+      <div class="k" data-ch="!" data-action="character">!</div>
+      <div class="k" data-ch="@" data-action="character">@</div>
+      <div class="k" data-ch="#" data-action="character">#</div>
+      <div class="k" data-ch="$" data-action="character">$</div>
+      <div class="k" data-ch="%" data-action="character">%</div>
+      <div class="k" data-ch="^" data-action="character">^</div>
+      <div class="k" data-ch="&amp;" data-action="character">&amp;</div>
+      <div class="k" data-ch="*" data-action="character">*</div>
+      <div class="k" data-ch="(" data-action="character">(</div>
+      <div class="k" data-ch=")" data-action="character">)</div>
+    </div>
+    <div class="row">
+      <div class="k" data-ch="`" data-action="character">`</div>
+      <div class="k" data-ch="~" data-action="character">~</div>
+      <div class="k" data-ch="-" data-action="character">-</div>
+      <div class="k" data-ch="_" data-action="character">_</div>
+      <div class="k" data-ch="=" data-action="character">=</div>
+      <div class="k" data-ch="+" data-action="character">+</div>
+      <div class="k" data-ch="[" data-action="character">[</div>
+      <div class="k" data-ch="]" data-action="character">]</div>
+      <div class="k" data-ch="&#92;" data-action="character">&#92;</div>
+      <div class="k" data-ch="|" data-action="character">|</div>
+    </div>
+    <div class="row">
+      <div class="k" data-ch=";" data-action="character">;</div>
+      <div class="k" data-ch=":" data-action="character">:</div>
+      <div class="k" data-ch="'" data-action="character">'</div>
+      <div class="k" data-ch="&quot;" data-action="character">"</div>
+      <div class="k" data-ch="," data-action="character">,</div>
+      <div class="k" data-ch="." data-action="character">.</div>
+      <div class="k" data-ch="&lt;" data-action="character">&lt;</div>
+      <div class="k" data-ch="&gt;" data-action="character">&gt;</div>
+      <div class="k" data-ch="?" data-action="character">?</div>
+      <div class="k kd" data-action="key" data-key="backspace">&#9003;</div>
+    </div>
+    <div class="row">
+      <div class="k ka" data-ch="/" data-action="character">/</div>
+      <div class="k w5 ka" data-action="key" data-key="space">SPACE</div>
+      <div class="k w2 ka" data-action="key" data-key="enter">&#9166;</div>
+    </div>
+  </div>
+
+  <!-- FN / NAV -->
+  <div class="layer" id="l-fn">
+    <div class="fng">
+      <div class="k kn" data-action="key" data-key="f1">F1</div>
+      <div class="k kn" data-action="key" data-key="f2">F2</div>
+      <div class="k kn" data-action="key" data-key="f3">F3</div>
+      <div class="k kn" data-action="key" data-key="f4">F4</div>
+      <div class="k kn" data-action="key" data-key="f5">F5</div>
+      <div class="k kn" data-action="key" data-key="f6">F6</div>
+      <div class="k kn" data-action="key" data-key="f7">F7</div>
+      <div class="k kn" data-action="key" data-key="f8">F8</div>
+      <div class="k kn" data-action="key" data-key="f9">F9</div>
+      <div class="k kn" data-action="key" data-key="f10">F10</div>
+      <div class="k kn" data-action="key" data-key="f11">F11</div>
+      <div class="k kn" data-action="key" data-key="f12">F12</div>
+    </div>
+    <div class="div"></div>
+    <div class="row">
+      <div class="k kn" data-action="key" data-key="esc">Esc</div>
+      <div class="k kn" data-action="key" data-key="tab">Tab</div>
+      <div class="k kn" data-action="key" data-key="insert">Ins</div>
+      <div class="k kn" data-action="key" data-key="delete">Del</div>
+      <div class="k kn" data-action="key" data-key="home">Home</div>
+      <div class="k kn" data-action="key" data-key="end">End</div>
+      <div class="k kn" data-action="key" data-key="page_up">PgUp</div>
+      <div class="k kn" data-action="key" data-key="page_down">PgDn</div>
+    </div>
+    <div class="row">
+      <div class="k kn w3" data-action="key" data-key="up">&#8593; Up</div>
+      <div class="k kn w3" data-action="key" data-key="down">&#8595; Down</div>
+      <div class="k kn w3" data-action="key" data-key="left">&#8592; Left</div>
+      <div class="k kn w3" data-action="key" data-key="right">&#8594; Right</div>
+    </div>
+    <div class="div"></div>
+    <div class="row">
+      <div class="k kn w2" data-action="key" data-key="caps_lock">Caps Lock</div>
+      <div class="k kn w2" data-action="combo" data-key="tab" data-modifiers="shift">&#8679;+Tab</div>
+      <div class="k kn w2" data-action="combo" data-key="left" data-modifiers="ctrl">Ctrl+&#8592;</div>
+      <div class="k kn w2" data-action="combo" data-key="right" data-modifiers="ctrl">Ctrl+&#8594;</div>
+    </div>
+  </div>
+
+  <!-- Always-on strip -->
+  <div class="div"></div>
+  <div class="row">
+    <div class="k km"  id="m-ctrl" data-action="modifier" data-modifier="ctrl">Ctrl</div>
+    <div class="k km"  id="m-alt" data-action="modifier" data-modifier="alt">Alt</div>
+    <div class="k kn" data-action="key" data-key="esc">Esc</div>
+    <div class="k kn" data-action="key" data-key="tab">Tab</div>
+    <div class="k kn" data-action="key" data-key="up">&#8593;</div>
+    <div class="k kn" data-action="key" data-key="down">&#8595;</div>
+    <div class="k kn" data-action="key" data-key="left">&#8592;</div>
+    <div class="k kn" data-action="key" data-key="right">&#8594;</div>
+    <div class="k kd" data-action="key" data-key="backspace">&#9003;</div>
+  </div>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

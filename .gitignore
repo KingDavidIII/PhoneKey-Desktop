@@ -1,0 +1,14 @@
+.venv/
+build/
+dist/
+release/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+*.log
+.DS_Store
+Thumbs.db
+build-support/windows-version-info.generated.txt
