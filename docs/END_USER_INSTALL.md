@@ -1,6 +1,6 @@
 # Installing PhoneKey
 
-1. Download `PhoneKeySetup-5.0.4-x64.exe`.
+1. Download `PhoneKeySetup-5.0.6-x64.exe`.
 2. Double-click the installer.
 3. Complete the installation wizard.
 4. Open PhoneKey from the Start Menu.

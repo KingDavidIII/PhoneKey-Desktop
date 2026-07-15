@@ -1,4 +1,4 @@
-# PhoneKey Desktop v5.0.4
+# PhoneKey Desktop v5.0.6
 
 PhoneKey turns a phone into a secure wireless keyboard for a Windows PC. The PC
 side is a native desktop application; the phone uses a browser-based keyboard or
@@ -9,7 +9,7 @@ installs the interface as a PWA.
 Install using:
 
 ```text
-PhoneKeySetup-5.0.4-x64.exe
+PhoneKeySetup-5.0.6-x64.exe
 ```
 
 The installer contains PhoneKey, the embedded Python runtime and every required
@@ -50,8 +50,8 @@ See [`docs/RELEASING.md`](docs/RELEASING.md) for the exact steps. The workflow
 creates:
 
 ```text
-PhoneKeySetup-5.0.4-x64.exe
-PhoneKey-Portable-5.0.4-x64.zip
+PhoneKeySetup-5.0.6-x64.exe
+PhoneKey-Portable-5.0.6-x64.zip
 SHA256SUMS.txt
 ```
 
@@ -71,7 +71,7 @@ staging directory and rollback so a failed upgrade does not destroy an existing
 working installation.
 
 This source-building step requires Python only on the developer computer. Normal
-users receive `PhoneKeySetup-5.0.4-x64.exe` and do not install Python.
+users receive `PhoneKeySetup-5.0.6-x64.exe` and do not install Python.
 
 ## Local development
 

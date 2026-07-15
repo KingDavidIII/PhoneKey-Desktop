@@ -17,12 +17,12 @@ Inno Setup merely to create the public installer.
 3. Open **Build Windows release**.
 4. Select **Run workflow**.
 5. When the workflow succeeds, open the run and download the artifact named
-   `PhoneKey-Windows-5.0.4`.
+   `PhoneKey-Windows-5.0.6`.
 
 The artifact contains:
 
-- `PhoneKeySetup-5.0.4-x64.exe` — normal Windows installer
-- `PhoneKey-Portable-5.0.4-x64.zip` — portable application bundle
+- `PhoneKeySetup-5.0.6-x64.exe` — normal Windows installer
+- `PhoneKey-Portable-5.0.6-x64.zip` — portable application bundle
 - `SHA256SUMS.txt` — integrity hashes
 
 ## Publish a formal release
@@ -30,8 +30,8 @@ The artifact contains:
 Create and push a tag matching the version in `app/__init__.py`:
 
 ```powershell
-git tag v5.0.4
-git push origin v5.0.4
+git tag v5.0.6
+git push origin v5.0.6
 ```
 
 The workflow creates a GitHub Release and attaches the installer, portable ZIP
@@ -39,7 +39,7 @@ and checksum file automatically.
 
 ## Distribution rule
 
-Give ordinary users `PhoneKeySetup-5.0.4-x64.exe`. Do not ask them to download
+Give ordinary users `PhoneKeySetup-5.0.6-x64.exe`. Do not ask them to download
 this source repository, Python, pip, PyInstaller or Inno Setup.
 
 ## Code signing
