@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import io
 import logging
-import os
-from pathlib import Path
 from typing import Any
 
 import qrcode
@@ -12,7 +10,6 @@ from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
-    QFrame,
     QGridLayout,
     QGroupBox,
     QHBoxLayout,
@@ -20,7 +17,9 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QPlainTextEdit,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QSystemTrayIcon,
     QTextEdit,
@@ -96,8 +95,8 @@ class MainWindow(QMainWindow):
 
     def _build_window(self) -> None:
         self.setWindowTitle(f"PhoneKey Desktop {__version__}")
-        self.setMinimumSize(900, 680)
-        self.resize(980, 740)
+        self.setMinimumSize(1180, 900)
+        self.resize(1220, 940)
         self.setWindowIcon(QIcon(str(resource_path("app/assets/phonekey.ico"))))
 
         root = QWidget()
@@ -131,32 +130,117 @@ class MainWindow(QMainWindow):
         page.addLayout(main_grid, 1)
 
         pairing_box = QGroupBox("Phone pairing")
-        pairing_layout = QVBoxLayout(pairing_box)
-        pairing_layout.setSpacing(12)
-        self.qr_label = QLabel()
-        self.qr_label.setFixedSize(260, 260)
-        self.qr_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.qr_label.setObjectName("qrPanel")
-        pairing_layout.addWidget(self.qr_label, alignment=Qt.AlignmentFlag.AlignCenter)
+        pairing_box.setObjectName("pairingBox")
+        pairing_box.setMinimumWidth(500)
+        pairing_box.setMinimumHeight(510)
+        pairing_box.setSizePolicy(
+            QSizePolicy.Policy.Preferred,
+            QSizePolicy.Policy.MinimumExpanding,
+        )
 
-        self.url_label = QLabel()
-        self.url_label.setWordWrap(True)
+        pairing_layout = QVBoxLayout(pairing_box)
+        pairing_layout.setContentsMargins(24, 30, 24, 22)
+        pairing_layout.setSpacing(12)
+
+        qr_container = QWidget()
+        qr_container.setObjectName("qrContainer")
+        qr_container.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+
+        qr_container_layout = QVBoxLayout(qr_container)
+        qr_container_layout.setContentsMargins(0, 0, 0, 0)
+        qr_container_layout.setSpacing(0)
+
+        self.qr_label = QLabel()
+        self.qr_label.setObjectName("qrPanel")
+        self.qr_label.setFixedSize(230, 230)
+        self.qr_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.qr_label.setSizePolicy(
+            QSizePolicy.Policy.Fixed,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.qr_label.setToolTip("Scan this QR code with your phone.")
+
+        qr_container_layout.addWidget(
+            self.qr_label,
+            alignment=Qt.AlignmentFlag.AlignHCenter,
+        )
+        pairing_layout.addWidget(qr_container)
+
+        url_title = QLabel("Pairing address")
+        url_title.setObjectName("fieldLabel")
+        url_title.setSizePolicy(
+            QSizePolicy.Policy.Preferred,
+            QSizePolicy.Policy.Fixed,
+        )
+        pairing_layout.addWidget(url_title)
+
+        self.url_label = QPlainTextEdit()
+        self.url_label.setObjectName("urlField")
+        self.url_label.setReadOnly(True)
+        self.url_label.setFixedHeight(72)
+        self.url_label.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.url_label.setLineWrapMode(
+            QPlainTextEdit.LineWrapMode.WidgetWidth
+        )
+        self.url_label.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        self.url_label.setVerticalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
         self.url_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
             | Qt.TextInteractionFlag.TextSelectableByKeyboard
         )
-        self.url_label.setObjectName("urlLabel")
+        self.url_label.setToolTip(
+            "Complete address used to connect your phone."
+        )
         pairing_layout.addWidget(self.url_label)
 
         pair_buttons = QHBoxLayout()
+        pair_buttons.setContentsMargins(0, 0, 0, 0)
+        pair_buttons.setSpacing(12)
+
         self.copy_button = QPushButton("Copy pairing link")
+        self.copy_button.setMinimumHeight(48)
+        self.copy_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.copy_button.setToolTip(
+            "Copy the complete pairing address to the Windows clipboard."
+        )
         self.copy_button.clicked.connect(self.copy_pairing_url)
+
         self.preview_button = QPushButton("Open phone UI")
+        self.preview_button.setMinimumHeight(48)
+        self.preview_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        self.preview_button.setToolTip(
+            "Open the phone keyboard interface in this PC's browser."
+        )
         self.preview_button.clicked.connect(self.open_phone_ui)
+
         pair_buttons.addWidget(self.copy_button)
         pair_buttons.addWidget(self.preview_button)
         pairing_layout.addLayout(pair_buttons)
-        main_grid.addWidget(pairing_box, 0, 0, 2, 1)
+
+        main_grid.addWidget(
+            pairing_box,
+            0,
+            0,
+            2,
+            1,
+            Qt.AlignmentFlag.AlignTop,
+        )
 
         status_box = QGroupBox("Server control")
         status_box.setMinimumHeight(238)
@@ -483,22 +567,34 @@ class MainWindow(QMainWindow):
 
     def _refresh_pairing_details(self) -> None:
         url = self._pairing_url()
-        self.url_label.setText(url)
+        self.url_label.setPlainText(url)
 
-        qr = qrcode.QRCode(version=None, box_size=7, border=2)
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_Q,
+            box_size=10,
+            border=4,
+        )
         qr.add_data(url)
         qr.make(fit=True)
-        image = qr.make_image(fill_color="#111827", back_color="#ffffff").convert("RGB")
+
+        image = qr.make_image(
+            fill_color="#111827",
+            back_color="#ffffff",
+        ).convert("RGB")
+
         buffer = io.BytesIO()
         image.save(buffer, format="PNG")
+
         pixmap = QPixmap()
         pixmap.loadFromData(buffer.getvalue(), "PNG")
+
         self.qr_label.setPixmap(
             pixmap.scaled(
-                238,
-                238,
+                206,
+                206,
                 Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation,
+                Qt.TransformationMode.FastTransformation,
             )
         )
 
@@ -598,19 +694,56 @@ class MainWindow(QMainWindow):
             color: #dbe4f0;
             background: #111827;
         }
+        QGroupBox#pairingBox {
+            background-color: #111827;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            margin-top: 14px;
+            padding-top: 10px;
+        }
+
+        QGroupBox#pairingBox::title {
+            subcontrol-origin: margin;
+            subcontrol-position: top left;
+            left: 18px;
+            padding: 0 8px;
+            color: #f8fafc;
+            background-color: #111827;
+            font-weight: 700;
+        }
+
+        QWidget#qrContainer {
+            background: transparent;
+        }
+
         QLabel#qrPanel {
             background: #ffffff;
-            border: 1px solid #334155;
+            border: 1px solid #475569;
             border-radius: 12px;
-            padding: 8px;
-        }
-        QLabel#urlLabel {
-            background: #070b12;
-            border: 1px solid #253247;
-            border-radius: 8px;
             padding: 10px;
+        }
+        QLabel#fieldLabel {
+            color: #cbd5e1;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0;
+        }
+
+        QPlainTextEdit#urlField {
+            background-color: #070b12;
+            border: 1px solid #3b82f6;
+            border-radius: 9px;
+            padding: 8px 10px;
             color: #93c5fd;
-            font-family: Consolas;
+            selection-background-color: #2563eb;
+            selection-color: #ffffff;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12px;
+        }
+
+        QPlainTextEdit#urlField:focus {
+            border-color: #60a5fa;
         }
         QLabel#connectionTitle {
             font-size: 20px;
