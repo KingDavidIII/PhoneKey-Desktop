@@ -16,6 +16,10 @@ The installer contains PhoneKey, the embedded Python runtime and every required
 dependency. Users do **not** install Python, pip, Qt, FastAPI or any development
 tools.
 
+Why I Built It:
+
+I wanted a fast, lightweight way to use a smartphone as a wireless keyboard for a Windows PC without requiring a dedicated mobile application or cloud services. PhoneKey Desktop keeps everything on your local network, making setup simple while reducing unnecessary dependencies.
+
 After installation:
 
 1. Open PhoneKey from the Start Menu.
