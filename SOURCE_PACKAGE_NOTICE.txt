@@ -1,4 +1,4 @@
-PHONEKEY DESKTOP 5.0.6 — RELEASE SOURCE PACKAGE
+PHONEKEY DESKTOP 5.0.4 — RELEASE SOURCE PACKAGE
 
 FOR THE DEVELOPER COMPUTER
 1. Extract this archive completely.
@@ -8,7 +8,7 @@ FOR THE DEVELOPER COMPUTER
 FOR END USERS
 Do not distribute this source archive as the normal installer.
 Build the release through GitHub Actions or scripts/build-release.ps1, then distribute:
-  PhoneKeySetup-5.0.6-x64.exe
+  PhoneKeySetup-5.0.4-x64.exe
 
 The finished setup executable contains the Python runtime and all dependencies.
 End users do not install Python.

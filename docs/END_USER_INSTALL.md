@@ -1,5 +1,7 @@
 # Installing PhoneKey
 
+Download the `.exe` from the repository's **Releases** page. Do not use **Code → Download ZIP**, because that downloads source code.
+
 1. Download `PhoneKeySetup-5.0.6-x64.exe`.
 2. Double-click the installer.
 3. Complete the installation wizard.

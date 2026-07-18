@@ -6,6 +6,8 @@ installs the interface as a PWA.
 
 ## For ordinary Windows users
 
+> Download the installer from **GitHub Releases**, not the repository's **Code → Download ZIP** button. The Code ZIP is developer source code.
+
 Install using:
 
 ```text

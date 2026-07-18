@@ -40,6 +40,9 @@ def test_windows_release_workflow_is_present() -> None:
     workflow = ROOT / ".github" / "workflows" / "windows-release.yml"
     source = workflow.read_text(encoding="utf-8")
     assert "runs-on: windows-latest" in source
+    assert "actions/checkout@v6" in source
+    assert "actions/checkout@v7" not in source
+    assert "actions/setup-python@v6" in source
     assert "actions/upload-artifact@v7" in source
     assert "softprops/action-gh-release@v3" in source
     assert "PhoneKeySetup-*.exe" in source

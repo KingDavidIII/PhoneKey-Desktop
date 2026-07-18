@@ -1,20 +1,15 @@
 # Changelog
+
+
 ## 5.0.6
 
-### Fixed
-
-- Prevented pairing controls from overlapping the QR code.
-- Improved QR-code visibility and scanning reliability.
-- Corrected DPI-sensitive pairing-panel layout constraints.
-
-## 5.0.5
-
-### Fixed
-
-- Prevented the pairing URL field from overlapping the QR code.
-- Increased the QR quiet zone for more reliable phone scanning.
-- Preserved sharp QR edges during image scaling.
-- Added a dedicated selectable pairing-address field.
+- Prevent the pairing address and action controls from overlapping the QR code.
+- Add DPI-safe size policies and a dedicated QR container.
+- Preserve sharp QR modules and a scanner-safe quiet zone.
+- Correct all release metadata to version 5.0.6.
+- Repair the Windows release workflow by using the valid `actions/checkout@v6`.
+- Build and test through one isolated Python 3.11 environment in GitHub Actions.
+- Verify installer, portable package and checksum outputs before publishing.
 
 ## 5.0.4
 

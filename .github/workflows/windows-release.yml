@@ -17,12 +17,13 @@ jobs:
   build-windows:
     name: Build PhoneKey for Windows x64
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Python 3.11
@@ -34,19 +35,19 @@ jobs:
             requirements.txt
             requirements-dev.txt
 
-      - name: Install Python build dependencies
+      - name: Create isolated build environment
         shell: pwsh
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-dev.txt
-          python -m pip check
+        run: .\scripts\setup.ps1
 
       - name: Read and validate application version
         id: version
         shell: pwsh
         run: |
-          $version = (python -c "from app import __version__; print(__version__)").Trim()
-          if (-not $version) { throw "Application version is empty." }
+          $python = ".\.venv\Scripts\python.exe"
+          $version = (& $python -c "from app import __version__; print(__version__)").Trim()
+          if (-not $version) {
+            throw "Application version is empty."
+          }
           if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}" -ne "v$version") {
             throw "Tag ${{ github.ref_name }} does not match application version v$version."
           }
@@ -56,22 +57,47 @@ jobs:
       - name: Run automated tests
         shell: pwsh
         run: |
-          python -m compileall -q app tests server.py
-          python -m pytest
+          $python = ".\.venv\Scripts\python.exe"
+          & $python -m compileall -q app tests server.py
+          if ($LASTEXITCODE -ne 0) {
+            throw "Python compilation checks failed."
+          }
+          & $python -m pytest
+          if ($LASTEXITCODE -ne 0) {
+            throw "Automated tests failed."
+          }
 
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --no-progress --yes
 
-      - name: Build executable and installer
+      - name: Build executable, portable package and installer
         shell: pwsh
         run: .\scripts\build-release.ps1 -SkipTests
+
+      - name: Verify release outputs
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $required = @(
+            "release\PhoneKeySetup-$version-x64.exe",
+            "release\PhoneKey-Portable-$version-x64.zip",
+            "release\SHA256SUMS.txt"
+          )
+          foreach ($path in $required) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Required release output is missing: $path"
+            }
+          }
 
       - name: Upload Windows release artifact
         uses: actions/upload-artifact@v7
         with:
           name: PhoneKey-Windows-${{ steps.version.outputs.version }}
-          path: release/*
+          path: |
+            release/PhoneKeySetup-*.exe
+            release/PhoneKey-Portable-*.zip
+            release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -79,7 +105,9 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
+          name: PhoneKey Desktop ${{ github.ref_name }}
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             release/PhoneKeySetup-*.exe
             release/PhoneKey-Portable-*.zip
