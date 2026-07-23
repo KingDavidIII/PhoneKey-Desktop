@@ -5,7 +5,7 @@ import logging
 from typing import Any
 
 import qrcode
-from PySide6.QtCore import QObject, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import QByteArray, QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -36,6 +36,17 @@ from app.server_settings import ServerSettings
 from app.windows_startup import is_launch_at_login_enabled, set_launch_at_login
 
 logger = logging.getLogger(__name__)
+
+
+def _load_png_pixmap(data: bytes) -> QPixmap:
+    """Load generated PNG bytes using Qt's binary-data type."""
+
+    pixmap = QPixmap()
+
+    if not pixmap.loadFromData(QByteArray(data)):
+        raise RuntimeError("Unable to load the generated QR-code image.")
+
+    return pixmap
 
 
 class EventBridge(QObject):
@@ -573,8 +584,7 @@ class MainWindow(QMainWindow):
         buffer = io.BytesIO()
         image.save(buffer, format="PNG")
 
-        pixmap = QPixmap()
-        pixmap.loadFromData(buffer.getvalue(), b"PNG")
+        pixmap = _load_png_pixmap(buffer.getvalue())
 
         self.qr_label.setPixmap(
             pixmap.scaled(
