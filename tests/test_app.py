@@ -19,6 +19,8 @@ def settings() -> ServerSettings:
         session_token="a" * 40,
         max_text_characters=4096,
         max_websocket_bytes=32768,
+        clipboard_enabled=True,
+        max_clipboard_bytes=262144,
         rate_limit_per_second=45.0,
         rate_limit_burst=90,
         log_level="INFO",

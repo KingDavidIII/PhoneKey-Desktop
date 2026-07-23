@@ -23,6 +23,8 @@ class AppSettings:
     launch_at_login: bool = False
     max_text_characters: int = 4_096
     max_websocket_bytes: int = 32_768
+    clipboard_enabled: bool = True
+    max_clipboard_bytes: int = 262_144
     rate_limit_per_second: float = 45.0
     rate_limit_burst: int = 90
     log_level: str = "INFO"
@@ -41,6 +43,8 @@ class AppSettings:
             raise ConfigurationError("Text limit is outside the supported range.")
         if not 1_024 <= self.max_websocket_bytes <= 1_048_576:
             raise ConfigurationError("WebSocket message limit is outside the supported range.")
+        if not 1_024 <= self.max_clipboard_bytes <= 4_194_304:
+            raise ConfigurationError("Clipboard limit is outside the supported range.")
         if not 1.0 <= self.rate_limit_per_second <= 500.0:
             raise ConfigurationError("Rate limit is outside the supported range.")
         if not 1 <= self.rate_limit_burst <= 1_000:
