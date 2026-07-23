@@ -1,15 +1,15 @@
-# PhoneKey Desktop v5.0.6
+# PhoneKey Desktop v5.1.0
 
-PhoneKey turns a phone into a secure wireless keyboard for a Windows PC. The PC
-side is a native desktop application; the phone uses a browser-based keyboard or
-installs the interface as a PWA.
+PhoneKey turns a phone into a secure wireless keyboard and clipboard companion for a Windows
+PC. The PC side is a native desktop application; the phone uses a browser-based
+interface or installs it as a PWA.
 
 ## For ordinary Windows users
 
 Install using:
 
 ```text
-PhoneKeySetup-5.0.6-x64.exe
+PhoneKeySetup-5.1.0-x64.exe
 ```
 
 The installer contains PhoneKey, the embedded Python runtime and every required
@@ -26,7 +26,8 @@ After installation:
 2. Permit private-network access if Windows Firewall asks.
 3. Ensure the phone and PC use the same trusted Wi-Fi network.
 4. Scan the displayed QR code.
-5. Select a target window on the PC and type from the phone.
+5. Use the Keyboard interface to type into the selected PC window.
+6. Use the Clipboard interface to send or retrieve text between the devices.
 
 ## Desktop features
 
@@ -40,6 +41,9 @@ After installation:
 - Single-instance protection
 - Per-device rate limiting and strict command validation
 - PWA phone keyboard with reconnect handling
+- Bidirectional phone-to-PC text clipboard sharing
+- Authenticated clipboard API using the existing pairing key
+- UTF-8 clipboard limits, privacy guidance and no-store responses
 
 ## Creating the installer without Python on your PC
 
@@ -54,8 +58,8 @@ See [`docs/RELEASING.md`](docs/RELEASING.md) for the exact steps. The workflow
 creates:
 
 ```text
-PhoneKeySetup-5.0.6-x64.exe
-PhoneKey-Portable-5.0.6-x64.zip
+PhoneKeySetup-5.1.0-x64.exe
+PhoneKey-Portable-5.1.0-x64.zip
 SHA256SUMS.txt
 ```
 
@@ -75,7 +79,7 @@ staging directory and rollback so a failed upgrade does not destroy an existing
 working installation.
 
 This source-building step requires Python only on the developer computer. Normal
-users receive `PhoneKeySetup-5.0.6-x64.exe` and do not install Python.
+users receive `PhoneKeySetup-5.1.0-x64.exe` and do not install Python.
 
 ## Local development
 
@@ -95,7 +99,8 @@ Build a local release after installing Inno Setup 6:
 
 ## Security
 
-Use PhoneKey only on a trusted private network. Pairing links grant keyboard
-control to the receiving device, so rotate the pairing key if a link is exposed.
+Use PhoneKey only on a trusted private network. Pairing links grant keyboard and
+clipboard access to the receiving device, so rotate the pairing key if a link is exposed.
+Avoid transferring passwords, one-time codes or other sensitive clipboard content.
 Before broad public distribution, sign the Windows binaries with a trusted
 code-signing certificate to reduce SmartScreen warnings.

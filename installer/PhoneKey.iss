@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "5.0.6"
+  #define MyAppVersion "5.1.0"
 #endif
 
 #define MyAppName "PhoneKey Desktop"

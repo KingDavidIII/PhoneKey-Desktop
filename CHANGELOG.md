@@ -1,4 +1,28 @@
 # Changelog
+## 5.1.0
+
+### Added
+
+- Added bidirectional text clipboard sharing between the phone and Windows PC.
+- Added authenticated clipboard read and write endpoints using the existing pairing key.
+- Added a responsive Clipboard interface to the phone PWA.
+- Added explicit Send to PC, Get from PC, Copy on phone and Clear controls.
+- Added configurable clipboard availability and a 256 KiB UTF-8 text limit.
+- Added privacy guidance for passwords, one-time codes and sensitive clipboard content.
+- Added comprehensive Windows clipboard, API, protocol, security and static-interface tests.
+
+### Security
+
+- Reused PhoneKey's existing pairing credentials instead of introducing a second token.
+- Prevented clipboard API responses from being cached by the browser service worker.
+- Added strict bearer-token parsing, request-body limits and sanitised native clipboard errors.
+- Added NUL-character rejection and UTF-8 byte-length validation.
+
+### Fixed
+
+- Fixed a PySide6 runtime failure while loading generated QR-code PNG data.
+- Added a regression-tested QByteArray-based QR pixmap loader.
+
 ## 5.0.6
 
 ### Fixed

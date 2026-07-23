@@ -120,7 +120,7 @@ class MainWindow(QMainWindow):
         title_box = QVBoxLayout()
         title = QLabel("PhoneKey Desktop")
         title.setObjectName("title")
-        subtitle = QLabel("Use your phone as a secure wireless keyboard for this PC")
+        subtitle = QLabel("Use your phone as a secure wireless keyboard and clipboard for this PC")
         subtitle.setObjectName("subtitle")
         title_box.addWidget(title)
         title_box.addWidget(subtitle)

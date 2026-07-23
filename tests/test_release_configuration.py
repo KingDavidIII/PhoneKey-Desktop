@@ -84,3 +84,24 @@ def test_desktop_ui_has_dpi_safe_unambiguous_server_control() -> None:
     assert "QMainWindow, QWidget" not in source
     assert 'QPushButton#serverActionButton[mode="start"]' in source
     assert 'QPushButton#serverActionButton[mode="stop"]' in source
+
+
+def test_current_release_documentation_matches_application() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    installation = (ROOT / "docs" / "END_USER_INSTALL.md").read_text(encoding="utf-8")
+    release_guide = (ROOT / "docs" / "RELEASING.md").read_text(encoding="utf-8")
+    source_notice = (ROOT / "SOURCE_PACKAGE_NOTICE.txt").read_text(encoding="utf-8")
+
+    assert readme.startswith(f"# PhoneKey Desktop v{__version__}")
+    assert f"PhoneKeySetup-{__version__}-x64.exe" in readme
+    assert f"PhoneKeySetup-{__version__}-x64.exe" in installation
+    assert f"git tag v{__version__}" in release_guide
+    assert f"PHONEKEY DESKTOP {__version__}" in source_notice
+
+
+def test_current_readme_documents_clipboard_feature() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    assert "Bidirectional phone-to-PC text clipboard" in readme
+    assert "existing pairing key" in readme
+    assert "sensitive clipboard content" in readme
