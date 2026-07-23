@@ -61,3 +61,15 @@ class KeyboardCommand(BaseModel):
         if len(self.key) > 1 and self.modifiers:
             raise ValueError("Modifiers cannot be applied to a multi-character text payload.")
         return self
+
+
+class ClipboardWriteRequest(BaseModel):
+    """Authenticated text written to the Windows clipboard."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        strict=True,
+    )
+
+    text: str

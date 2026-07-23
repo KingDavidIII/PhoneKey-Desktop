@@ -12,6 +12,24 @@ def token_matches(candidate: str | None, expected: str) -> bool:
     return secrets.compare_digest(candidate, expected)
 
 
+def bearer_token_from_authorization(
+    value: str | None,
+) -> str | None:
+    if value is None:
+        return None
+
+    scheme, separator, credentials = value.partition(" ")
+    token = credentials.strip()
+
+    if separator != " " or scheme.casefold() != "bearer" or not token:
+        return None
+
+    if any(character.isspace() for character in token):
+        return None
+
+    return token
+
+
 def origin_matches_host(origin: str | None, host_header: str | None) -> bool:
     """Reject cross-origin browser connections while permitting non-browser clients."""
 

@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from app.security import TokenBucket, origin_matches_host, token_matches
+from app.security import (
+    TokenBucket,
+    bearer_token_from_authorization,
+    origin_matches_host,
+    token_matches,
+)
 
 
 def test_token_comparison() -> None:
@@ -19,3 +24,12 @@ def test_token_bucket_rejects_excess_burst() -> None:
     assert limiter.consume()
     assert limiter.consume()
     assert not limiter.consume()
+
+
+def test_bearer_token_is_extracted_strictly() -> None:
+    assert bearer_token_from_authorization("Bearer secret-token") == "secret-token"
+    assert bearer_token_from_authorization("bearer secret-token") == "secret-token"
+    assert bearer_token_from_authorization("Basic secret-token") is None
+    assert bearer_token_from_authorization("Bearer") is None
+    assert bearer_token_from_authorization("Bearer token with spaces") is None
+    assert bearer_token_from_authorization(None) is None

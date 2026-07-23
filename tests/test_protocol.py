@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from app.protocol import KeyboardCommand
+from app.protocol import ClipboardWriteRequest, KeyboardCommand
 
 
 def command(**overrides: object) -> KeyboardCommand:
@@ -41,3 +41,18 @@ def test_duplicate_modifiers_are_rejected() -> None:
 def test_multi_character_text_cannot_have_modifiers() -> None:
     with pytest.raises(ValidationError):
         command(action="type", key="hello", modifiers=["ctrl"])
+
+
+def test_clipboard_request_rejects_extra_fields() -> None:
+    with pytest.raises(ValidationError):
+        ClipboardWriteRequest.model_validate(
+            {
+                "text": "PhoneKey",
+                "unexpected": True,
+            }
+        )
+
+
+def test_clipboard_request_requires_strict_text() -> None:
+    with pytest.raises(ValidationError):
+        ClipboardWriteRequest.model_validate({"text": 123})

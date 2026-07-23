@@ -13,10 +13,22 @@ from pydantic import ValidationError
 from starlette.middleware.base import RequestResponseEndpoint
 
 from app import __version__
-from app.protocol import KeyboardCommand
-from app.security import TokenBucket, origin_matches_host, token_matches
+from app.protocol import ClipboardWriteRequest, KeyboardCommand
+from app.security import (
+    TokenBucket,
+    bearer_token_from_authorization,
+    origin_matches_host,
+    token_matches,
+)
 from app.server_settings import ServerSettings
+from app.services.clipboard import (
+    ClipboardContainsNull,
+    ClipboardPayloadTooLarge,
+    ClipboardService,
+    ClipboardSnapshot,
+)
 from app.services.keyboard import KeyboardWorker
+from app.windows.clipboard import WindowsTextClipboard
 
 logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -36,12 +48,63 @@ def _emit(
         logger.debug("Desktop event callback failed.", exc_info=True)
 
 
+def _json_error(
+    status_code: int,
+    code: str,
+    message: str,
+    *,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
+    response_headers = {"Cache-Control": "no-store"}
+
+    if headers is not None:
+        response_headers.update(headers)
+
+    return JSONResponse(
+        status_code=status_code,
+        content={
+            "error": {
+                "code": code,
+                "message": message,
+            }
+        },
+        headers=response_headers,
+    )
+
+
+def _clipboard_json(
+    snapshot: ClipboardSnapshot,
+    *,
+    maximum_bytes: int,
+) -> JSONResponse:
+    return JSONResponse(
+        {
+            "text": snapshot.text,
+            "utf8_bytes": snapshot.utf8_bytes,
+            "max_bytes": maximum_bytes,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 def create_app(
     settings: ServerSettings,
     keyboard_worker: KeyboardWorker | None = None,
+    clipboard_service: ClipboardService | None = None,
     event_callback: EventCallback | None = None,
 ) -> FastAPI:
     worker = keyboard_worker or KeyboardWorker()
+    clipboard: ClipboardService | None = None
+
+    if settings.clipboard_enabled:
+        clipboard = clipboard_service or ClipboardService(
+            WindowsTextClipboard(),
+            max_bytes=settings.max_clipboard_bytes,
+        )
+
+    if clipboard is not None and clipboard.max_bytes != settings.max_clipboard_bytes:
+        raise ValueError("Clipboard service byte limit must match the server configuration.")
+
     connected_clients: set[int] = set()
 
     @asynccontextmanager
@@ -52,8 +115,13 @@ def create_app(
         try:
             yield
         finally:
-            await worker.close()
-            logger.info("Keyboard worker stopped.")
+            try:
+                if clipboard is not None:
+                    await clipboard.close()
+                    logger.info("Clipboard service stopped.")
+            finally:
+                await worker.close()
+                logger.info("Keyboard worker stopped.")
 
     app = FastAPI(
         title="PhoneKey Desktop",
@@ -65,6 +133,7 @@ def create_app(
     )
     app.state.settings = settings
     app.state.keyboard_worker = worker
+    app.state.clipboard_service = clipboard
 
     app.mount("/assets", StaticFiles(directory=STATIC_DIR), name="assets")
 
@@ -129,6 +198,176 @@ def create_app(
             }
         )
 
+    def authorize_clipboard_request(
+        request: Request,
+    ) -> JSONResponse | None:
+        token = bearer_token_from_authorization(request.headers.get("authorization"))
+
+        if token_matches(
+            token,
+            settings.session_token,
+        ):
+            return None
+
+        return _json_error(
+            401,
+            "invalid_token",
+            ("A valid PhoneKey pairing token is required."),
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    def require_clipboard() -> JSONResponse | None:
+        if settings.clipboard_enabled and clipboard is not None:
+            return None
+
+        return _json_error(
+            404,
+            "clipboard_disabled",
+            ("Clipboard sharing is disabled on this PC."),
+        )
+
+    @app.get(
+        "/api/clipboard",
+        include_in_schema=False,
+    )
+    async def read_clipboard(
+        request: Request,
+    ) -> JSONResponse:
+        authentication_error = authorize_clipboard_request(request)
+
+        if authentication_error is not None:
+            return authentication_error
+
+        availability_error = require_clipboard()
+
+        if availability_error is not None:
+            return availability_error
+
+        assert clipboard is not None
+
+        try:
+            snapshot = await clipboard.read()
+        except ClipboardPayloadTooLarge as exc:
+            return _json_error(
+                413,
+                "clipboard_too_large",
+                str(exc),
+            )
+        except ClipboardContainsNull as exc:
+            return _json_error(
+                422,
+                "invalid_clipboard_text",
+                str(exc),
+            )
+        except RuntimeError:
+            logger.exception("Unable to read the Windows clipboard.")
+
+            return _json_error(
+                503,
+                "clipboard_unavailable",
+                ("The Windows clipboard is temporarily unavailable."),
+            )
+
+        return _clipboard_json(
+            snapshot,
+            maximum_bytes=(settings.max_clipboard_bytes),
+        )
+
+    @app.put(
+        "/api/clipboard",
+        include_in_schema=False,
+    )
+    async def write_clipboard(
+        request: Request,
+    ) -> JSONResponse:
+        authentication_error = authorize_clipboard_request(request)
+
+        if authentication_error is not None:
+            return authentication_error
+
+        availability_error = require_clipboard()
+
+        if availability_error is not None:
+            return availability_error
+
+        maximum_request_bytes = settings.max_clipboard_bytes * 6 + 4_096
+
+        content_length = request.headers.get("content-length")
+
+        if content_length is not None:
+            try:
+                declared_bytes = int(content_length)
+            except ValueError:
+                return _json_error(
+                    400,
+                    "invalid_content_length",
+                    ("The Content-Length header is invalid."),
+                )
+
+            if declared_bytes > maximum_request_bytes:
+                return _json_error(
+                    413,
+                    "request_too_large",
+                    ("The clipboard request body is too large."),
+                )
+
+        body = bytearray()
+
+        async for chunk in request.stream():
+            body.extend(chunk)
+
+            if len(body) > maximum_request_bytes:
+                return _json_error(
+                    413,
+                    "request_too_large",
+                    ("The clipboard request body is too large."),
+                )
+
+        try:
+            payload = ClipboardWriteRequest.model_validate_json(bytes(body))
+        except ValidationError:
+            return _json_error(
+                422,
+                "invalid_request",
+                ("The clipboard request body is invalid."),
+            )
+
+        assert clipboard is not None
+
+        try:
+            snapshot = await clipboard.write(payload.text)
+        except ClipboardPayloadTooLarge as exc:
+            return _json_error(
+                413,
+                "clipboard_too_large",
+                str(exc),
+            )
+        except ClipboardContainsNull as exc:
+            return _json_error(
+                422,
+                "invalid_clipboard_text",
+                str(exc),
+            )
+        except RuntimeError:
+            logger.exception("Unable to write the Windows clipboard.")
+
+            return _json_error(
+                503,
+                "clipboard_unavailable",
+                ("The Windows clipboard is temporarily unavailable."),
+            )
+
+        _emit(
+            event_callback,
+            "clipboard_written",
+            utf8_bytes=snapshot.utf8_bytes,
+        )
+
+        return _clipboard_json(
+            snapshot,
+            maximum_bytes=(settings.max_clipboard_bytes),
+        )
+
     @app.websocket("/ws")
     async def keyboard_socket(websocket: WebSocket) -> None:
         token = websocket.query_params.get("token")
@@ -163,7 +402,13 @@ def create_app(
             {
                 "type": "session.ready",
                 "version": __version__,
-                "max_text_characters": settings.max_text_characters,
+                "max_text_characters": (settings.max_text_characters),
+                "capabilities": {
+                    "clipboard": {
+                        "enabled": (settings.clipboard_enabled),
+                        "max_bytes": (settings.max_clipboard_bytes),
+                    }
+                },
             }
         )
 
