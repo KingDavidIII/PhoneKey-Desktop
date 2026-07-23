@@ -2,7 +2,7 @@
   "id": "/",
   "name": "PhoneKey",
   "short_name": "PhoneKey",
-  "description": "Use your phone as a secure wireless keyboard for your Windows PC.",
+  "description": "Use your phone as a secure wireless keyboard and clipboard for your Windows PC.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

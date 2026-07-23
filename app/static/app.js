@@ -3,6 +3,7 @@
 const TOKEN_STORAGE_KEY = "phonekey.session-token";
 const PROTOCOL_VERSION = 1;
 const RECONNECT_MAX_DELAY_MS = 10_000;
+const DEFAULT_CLIPBOARD_LIMIT_BYTES = 262_144;
 
 let websocket = null;
 let reconnectTimer = null;
@@ -11,12 +12,26 @@ let requestId = 0;
 let installPrompt = null;
 let terminalAuthFailure = false;
 let toastTimer = null;
+let sessionReady = false;
+let clipboardBusy = false;
+let clipboardCapability = {
+  enabled: false,
+  maxBytes: DEFAULT_CLIPBOARD_LIMIT_BYTES,
+};
 
 const mods = { shift: false, ctrl: false, alt: false };
 const dot = document.getElementById("dot");
 const statusText = document.getElementById("stext");
 const toast = document.getElementById("toast");
 const textInput = document.getElementById("ti");
+const clipboardModeButton = document.getElementById("clipboard-mode-button");
+const clipboardText = document.getElementById("clipboard-text");
+const clipboardCounter = document.getElementById("clipboard-counter");
+const clipboardStatus = document.getElementById("clipboard-status");
+const clipboardSendButton = document.getElementById("clipboard-send-button");
+const clipboardGetButton = document.getElementById("clipboard-get-button");
+const clipboardCopyButton = document.getElementById("clipboard-copy-button");
+const clipboardClearButton = document.getElementById("clipboard-clear-button");
 
 function resolveSessionToken() {
   const url = new URL(window.location.href);
@@ -48,6 +63,7 @@ function setConnectionState(state, label) {
   document.body.dataset.connection = state;
   dot.classList.toggle("on", state === "online");
   statusText.textContent = label;
+  updateClipboardControls();
 }
 
 function websocketUrl() {
@@ -67,9 +83,36 @@ function scheduleReconnect() {
   reconnectDelayMs = Math.min(reconnectDelayMs * 1.8, RECONNECT_MAX_DELAY_MS);
 }
 
+function normaliseClipboardCapability(payload) {
+  const enabled = payload?.enabled === true;
+  const reportedLimit = Number(payload?.max_bytes);
+  const maxBytes = Number.isSafeInteger(reportedLimit) && reportedLimit > 0
+    ? reportedLimit
+    : DEFAULT_CLIPBOARD_LIMIT_BYTES;
+
+  return { enabled, maxBytes };
+}
+
+function updateClipboardCapability(payload) {
+  clipboardCapability = normaliseClipboardCapability(payload);
+  clipboardModeButton.disabled = !clipboardCapability.enabled;
+  clipboardModeButton.setAttribute(
+    "aria-disabled",
+    String(!clipboardCapability.enabled),
+  );
+
+  if (!clipboardCapability.enabled && document.body.dataset.mode === "clipboard") {
+    setMode("keyboard");
+  }
+
+  updateClipboardCounter();
+  updateClipboardControls();
+}
+
 function connect() {
   if (!sessionToken) {
     terminalAuthFailure = true;
+    sessionReady = false;
     setConnectionState("unauthorised", "Pairing link required");
     showToast("Open the complete pairing URL printed by the PC.", true);
     return;
@@ -79,7 +122,8 @@ function connect() {
     return;
   }
 
-  setConnectionState("offline", "Connecting…");
+  sessionReady = false;
+  setConnectionState("offline", "Connecting...");
   websocket = new WebSocket(websocketUrl());
 
   websocket.addEventListener("open", () => {
@@ -96,6 +140,8 @@ function connect() {
     }
 
     if (payload.type === "session.ready") {
+      sessionReady = true;
+      updateClipboardCapability(payload.capabilities?.clipboard);
       setConnectionState("online", "Connected");
       return;
     }
@@ -107,6 +153,8 @@ function connect() {
 
   websocket.addEventListener("close", (event) => {
     websocket = null;
+    sessionReady = false;
+    updateClipboardControls();
 
     if (event.code === 1008 || event.code === 4401) {
       terminalAuthFailure = true;
@@ -115,7 +163,7 @@ function connect() {
       return;
     }
 
-    setConnectionState("offline", "Reconnecting…");
+    setConnectionState("offline", "Reconnecting...");
     scheduleReconnect();
   });
 
@@ -125,7 +173,7 @@ function connect() {
 }
 
 function emit(command) {
-  if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+  if (!websocket || websocket.readyState !== WebSocket.OPEN || !sessionReady) {
     showToast("PhoneKey is not connected to the PC.", true);
     return false;
   }
@@ -198,6 +246,217 @@ function setLayer(name) {
   });
 }
 
+function setMode(name) {
+  if (name === "clipboard" && !clipboardCapability.enabled) {
+    showToast("Clipboard sharing is disabled on this PC.", true);
+    return;
+  }
+
+  document.body.dataset.mode = name;
+  document.querySelectorAll("[data-mode-target]").forEach((button) => {
+    const active = button.dataset.modeTarget === name;
+    button.classList.toggle("on", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  if (name === "clipboard") {
+    clipboardText.focus({ preventScroll: true });
+  }
+}
+
+function utf8Length(value) {
+  return new TextEncoder().encode(value).length;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1_024) return `${bytes} B`;
+  if (bytes < 1_048_576) return `${(bytes / 1_024).toFixed(1)} KiB`;
+  return `${(bytes / 1_048_576).toFixed(1)} MiB`;
+}
+
+function updateClipboardCounter() {
+  const bytes = utf8Length(clipboardText.value);
+  const overLimit = bytes > clipboardCapability.maxBytes;
+
+  clipboardCounter.textContent = `${formatBytes(bytes)} / ${formatBytes(clipboardCapability.maxBytes)}`;
+  clipboardCounter.classList.toggle("over", overLimit);
+  clipboardText.setAttribute("aria-invalid", String(overLimit));
+  updateClipboardControls();
+
+  return { bytes, overLimit };
+}
+
+function setClipboardStatus(message, isError = false) {
+  clipboardStatus.textContent = message;
+  clipboardStatus.classList.toggle("error", isError);
+}
+
+function updateClipboardControls() {
+  const connected = sessionReady && document.body.dataset.connection === "online";
+  const textAvailable = clipboardText.value.length > 0;
+  const overLimit = utf8Length(clipboardText.value) > clipboardCapability.maxBytes;
+
+  clipboardSendButton.disabled = (
+    clipboardBusy
+    || !connected
+    || !clipboardCapability.enabled
+    || !textAvailable
+    || overLimit
+  );
+  clipboardGetButton.disabled = (
+    clipboardBusy
+    || !connected
+    || !clipboardCapability.enabled
+  );
+  clipboardCopyButton.disabled = clipboardBusy || !textAvailable;
+  clipboardClearButton.disabled = clipboardBusy || !textAvailable;
+
+  if (!clipboardCapability.enabled) {
+    setClipboardStatus("Disabled by PC");
+  } else if (!connected) {
+    setClipboardStatus("Waiting for connection");
+  } else if (overLimit) {
+    setClipboardStatus("Text exceeds the PC limit", true);
+  } else if (!clipboardBusy) {
+    setClipboardStatus("Ready");
+  }
+}
+
+function setClipboardBusy(value, message = "Working...") {
+  clipboardBusy = value;
+  if (value) setClipboardStatus(message);
+  updateClipboardControls();
+}
+
+async function clipboardRequest(method, text = null) {
+  if (!sessionToken) {
+    throw new Error("A valid pairing token is required.");
+  }
+
+  const headers = {
+    Accept: "application/json",
+    Authorization: `Bearer ${sessionToken}`,
+  };
+  const options = {
+    method,
+    headers,
+    cache: "no-store",
+    credentials: "omit",
+  };
+
+  if (text !== null) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify({ text });
+  }
+
+  const response = await fetch("/api/clipboard", options);
+  let payload = null;
+
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (response.status === 401) {
+    terminalAuthFailure = true;
+    sessionReady = false;
+    setConnectionState("unauthorised", "Pairing expired");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      payload?.error?.message || `Clipboard request failed (${response.status}).`,
+    );
+  }
+
+  return payload;
+}
+
+async function getClipboardFromPc() {
+  setClipboardBusy(true, "Reading from PC...");
+
+  try {
+    const payload = await clipboardRequest("GET");
+    clipboardText.value = payload.text || "";
+    updateClipboardCounter();
+    setClipboardStatus("Loaded from PC");
+    showToast("PC clipboard loaded.");
+  } catch (error) {
+    setClipboardStatus("Could not read from PC", true);
+    showToast(error.message || "Could not read the PC clipboard.", true);
+  } finally {
+    clipboardBusy = false;
+    updateClipboardControls();
+  }
+}
+
+async function sendClipboardToPc() {
+  const { overLimit } = updateClipboardCounter();
+  const value = clipboardText.value;
+
+  if (!value) {
+    showToast("Enter or paste text first.", true);
+    return;
+  }
+
+  if (overLimit) {
+    showToast("The text exceeds the PC clipboard limit.", true);
+    return;
+  }
+
+  setClipboardBusy(true, "Sending to PC...");
+
+  try {
+    const payload = await clipboardRequest("PUT", value);
+    setClipboardStatus(`Sent ${formatBytes(payload.utf8_bytes || 0)} to PC`);
+    showToast("Text copied to the PC clipboard.");
+  } catch (error) {
+    setClipboardStatus("Could not send to PC", true);
+    showToast(error.message || "Could not update the PC clipboard.", true);
+  } finally {
+    clipboardBusy = false;
+    updateClipboardControls();
+  }
+}
+
+async function copyClipboardOnPhone() {
+  const value = clipboardText.value;
+
+  if (!value) {
+    showToast("There is no text to copy.", true);
+    return;
+  }
+
+  try {
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+    } else {
+      clipboardText.focus();
+      clipboardText.select();
+      clipboardText.setSelectionRange(0, value.length);
+
+      if (!document.execCommand("copy")) {
+        throw new Error("Copy was not accepted by this browser.");
+      }
+    }
+
+    setClipboardStatus("Copied on phone");
+    showToast("Text copied on this phone.");
+  } catch {
+    clipboardText.focus();
+    clipboardText.select();
+    setClipboardStatus("Select and copy manually", true);
+    showToast("Your browser blocked automatic copy. The text is selected.", true);
+  }
+}
+
+function clearClipboardEditor() {
+  clipboardText.value = "";
+  updateClipboardCounter();
+  clipboardText.focus();
+}
+
 function dispatchAction(element) {
   const action = element.dataset.action;
 
@@ -229,6 +488,12 @@ function dispatchAction(element) {
 }
 
 document.addEventListener("click", (event) => {
+  const modeTarget = event.target.closest("[data-mode-target]");
+  if (modeTarget) {
+    setMode(modeTarget.dataset.modeTarget);
+    return;
+  }
+
   const target = event.target.closest("[data-action]");
   if (target) dispatchAction(target);
 });
@@ -251,7 +516,13 @@ textInput.addEventListener("keydown", (event) => {
   }
 });
 
-document.querySelectorAll(".k,.qbtn,.tab,.sbtn").forEach((element) => {
+clipboardText.addEventListener("input", updateClipboardCounter);
+clipboardSendButton.addEventListener("click", sendClipboardToPc);
+clipboardGetButton.addEventListener("click", getClipboardFromPc);
+clipboardCopyButton.addEventListener("click", copyClipboardOnPhone);
+clipboardClearButton.addEventListener("click", clearClipboardEditor);
+
+document.querySelectorAll(".k,.qbtn,.tab,.sbtn,.modebtn,.clipbtn").forEach((element) => {
   element.addEventListener(
     "touchstart",
     () => {
@@ -292,4 +563,6 @@ document.getElementById("dismiss-btn").addEventListener("click", () => {
   localStorage.setItem("phonekey.install-dismissed", "1");
 });
 
+updateClipboardCapability(null);
+updateClipboardCounter();
 connect();

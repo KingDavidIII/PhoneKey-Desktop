@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/assets/styles.css">
   <title>PhoneKey Pro</title>
 </head>
-<body data-connection="offline">
+<body data-connection="offline" data-mode="keyboard">
 <!-- PWA install banner (shown automatically on Android Chrome) -->
 <div id="install-banner">
   <span>Install <strong>PhoneKey Pro</strong> for full-screen use</span>
@@ -32,8 +32,44 @@
   </div>
 </div>
 
+<!-- Primary tools -->
+<nav class="modebar" aria-label="PhoneKey tools">
+  <button type="button" class="modebtn on" data-mode-target="keyboard" aria-pressed="true">Keyboard</button>
+  <button type="button" class="modebtn" id="clipboard-mode-button" data-mode-target="clipboard" aria-pressed="false" aria-disabled="true" disabled>Clipboard</button>
+</nav>
+
+<!-- Shared clipboard -->
+<section class="clipboard-panel" id="clipboard-panel" aria-labelledby="clipboard-title">
+  <div class="clipboard-card">
+    <div class="clipboard-heading">
+      <div>
+        <h1 id="clipboard-title">Shared clipboard</h1>
+        <p>Paste text here to send it to the PC, or load text currently copied on the PC.</p>
+      </div>
+      <span class="clipboard-badge">Local network</span>
+    </div>
+
+    <label class="clipboard-label" for="clipboard-text">Clipboard text</label>
+    <textarea id="clipboard-text" class="clipboard-text" placeholder="Paste or type text here..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+
+    <div class="clipboard-meta">
+      <span id="clipboard-counter">0 B / 256 KiB</span>
+      <span id="clipboard-status" aria-live="polite">Waiting for connection</span>
+    </div>
+
+    <div class="clipboard-actions">
+      <button type="button" class="clipbtn primary" id="clipboard-send-button">Send to PC</button>
+      <button type="button" class="clipbtn" id="clipboard-get-button">Get from PC</button>
+      <button type="button" class="clipbtn" id="clipboard-copy-button">Copy on phone</button>
+      <button type="button" class="clipbtn danger" id="clipboard-clear-button">Clear</button>
+    </div>
+
+    <p class="clipboard-privacy">Clipboard text stays on this device and the paired PC. Avoid sharing passwords, one-time codes, or other sensitive information.</p>
+  </div>
+</section>
+
 <!-- Quick combos -->
-<div class="qbar">
+<div class="qbar keyboard-only">
   <button class="qbtn" data-action="combo" data-key="c" data-modifiers="ctrl">Ctrl+C</button>
   <button class="qbtn" data-action="combo" data-key="v" data-modifiers="ctrl">Ctrl+V</button>
   <button class="qbtn" data-action="combo" data-key="z" data-modifiers="ctrl">Ctrl+Z</button>
@@ -47,7 +83,7 @@
 </div>
 
 <!-- Text blast -->
-<div class="tbar">
+<div class="tbar keyboard-only">
   <input class="tinput" id="ti"
          placeholder="Type a sentence &rarr; Send to PC&hellip;"
          autocomplete="off" autocorrect="off" spellcheck="false">
@@ -55,7 +91,7 @@
 </div>
 
 <!-- Keyboard -->
-<div class="kbwrap">
+<div class="kbwrap keyboard-only">
 
   <div class="tabs">
     <div class="tab on" id="t-alpha" data-action="layer" data-layer="alpha">ABC</div>

@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "phonekey-pro-v3";
+const CACHE_NAME = "phonekey-pro-v5.1";
 const APP_SHELL = [
   "/",
   "/assets/styles.css",
@@ -26,15 +26,24 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET" || event.request.url.includes("/ws")) {
+  const url = new URL(event.request.url);
+
+  if (
+    event.request.method !== "GET"
+    || url.origin !== self.location.origin
+    || url.pathname.startsWith("/api/")
+    || url.pathname === "/ws"
+  ) {
     return;
   }
 
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
         return response;
       })
       .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/"))),

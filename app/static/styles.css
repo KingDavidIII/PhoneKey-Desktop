@@ -126,3 +126,45 @@ body[data-connection="unauthorised"] .dot {
     animation-duration: .01ms !important;
   }
 }
+
+/* PRIMARY TOOL SWITCHER */
+.modebar{display:flex;gap:6px;padding:7px 10px;background:#101010;border-bottom:1px solid #1f1f1f;flex-shrink:0}
+.modebtn{flex:1;min-height:36px;border:1px solid #2d2d2d;border-radius:8px;background:#181818;color:#777;font-size:12px;font-weight:700;letter-spacing:.3px;cursor:pointer}
+.modebtn.on{color:var(--ac);border-color:var(--ac);background:#001e22}
+.modebtn:disabled{cursor:not-allowed;opacity:.42}
+.modebtn:not(:disabled):active{transform:scale(.98)}
+
+/* SHARED CLIPBOARD */
+.clipboard-panel{display:none;flex:1;min-height:0;overflow-y:auto;padding:14px 12px max(18px,env(safe-area-inset-bottom));scrollbar-width:none}
+.clipboard-panel::-webkit-scrollbar{display:none}
+body[data-mode="clipboard"] .keyboard-only{display:none}
+body[data-mode="clipboard"] .clipboard-panel{display:flex}
+.clipboard-card{width:min(100%,720px);margin:auto;padding:16px;border:1px solid #292929;border-radius:14px;background:linear-gradient(160deg,#171717,#101014);box-shadow:0 18px 55px #0008}
+.clipboard-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.clipboard-heading h1{font-size:18px;color:#f3f4f6;letter-spacing:.2px}
+.clipboard-heading p{max-width:520px;margin-top:5px;color:#858585;font-size:12px;line-height:1.5}
+.clipboard-badge{flex-shrink:0;padding:5px 8px;border:1px solid #164e63;border-radius:999px;background:#06242b;color:#67e8f9;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.clipboard-label{display:block;margin-bottom:7px;color:#b8b8b8;font-size:12px;font-weight:650}
+.clipboard-text{display:block;width:100%;min-height:190px;max-height:45dvh;resize:vertical;padding:12px 13px;border:1px solid #303030;border-radius:10px;outline:none;background:#0b0b0d;color:#eceff1;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;user-select:text}
+.clipboard-text:focus{border-color:var(--ac);box-shadow:0 0 0 3px #00e5ff18}
+.clipboard-text[aria-invalid="true"]{border-color:var(--rd);box-shadow:0 0 0 3px #ff4d4d18}
+.clipboard-meta{display:flex;justify-content:space-between;gap:12px;margin:8px 2px 13px;color:#747474;font-size:11px}
+.clipboard-meta .over,.clipboard-meta .error{color:#ff7a7a}
+.clipboard-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.clipbtn{min-height:42px;padding:9px 12px;border:1px solid #343434;border-radius:9px;background:#202024;color:#d8d8dc;font-size:12px;font-weight:700;cursor:pointer}
+.clipbtn.primary{border-color:#4338ca;background:linear-gradient(135deg,#5b21b6,#4338ca);color:#fff}
+.clipbtn.danger{border-color:#542323;background:#251313;color:#ff9a9a}
+.clipbtn:disabled{cursor:not-allowed;opacity:.38}
+.clipbtn:not(:disabled):active{transform:scale(.98);filter:brightness(1.12)}
+.clipboard-privacy{margin-top:13px;padding:10px 11px;border-left:3px solid #7c4dff;background:#15121f;color:#8f8a9d;font-size:11px;line-height:1.45}
+
+@media (orientation:landscape) and (max-height:520px){
+  .modebar{padding-block:4px}
+  .modebtn{min-height:30px}
+  .clipboard-panel{padding-block:8px}
+  .clipboard-card{padding:11px}
+  .clipboard-heading{margin-bottom:8px}
+  .clipboard-text{min-height:92px;max-height:28dvh}
+  .clipboard-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .clipboard-privacy{display:none}
+}
