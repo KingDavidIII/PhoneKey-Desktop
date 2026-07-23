@@ -7,7 +7,9 @@ from urllib.parse import urlsplit
 
 
 def token_matches(candidate: str | None, expected: str) -> bool:
-    return bool(candidate) and secrets.compare_digest(candidate, expected)
+    if candidate is None:
+        return False
+    return secrets.compare_digest(candidate, expected)
 
 
 def origin_matches_host(origin: str | None, host_header: str | None) -> bool:

@@ -11,7 +11,6 @@ import uvicorn
 from app.main import create_app
 from app.server_settings import ServerSettings
 
-
 logger = logging.getLogger(__name__)
 EventCallback = Callable[[str, dict[str, Any]], None]
 

@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_SOURCE = ROOT / "app" / "__init__.py"
 OUTPUT = ROOT / "build-support" / "windows-version-info.generated.txt"
@@ -20,9 +19,7 @@ def read_version() -> str:
 def numeric_version(version: str) -> tuple[int, int, int, int]:
     parts = version.split(".")
     if len(parts) != 3 or not all(part.isdigit() for part in parts):
-        raise RuntimeError(
-            "Windows releases require a numeric semantic version such as 5.0.0."
-        )
+        raise RuntimeError("Windows releases require a numeric semantic version such as 5.0.0.")
     major, minor, patch = (int(part) for part in parts)
     return major, minor, patch, 0
 

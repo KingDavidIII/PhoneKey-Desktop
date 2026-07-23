@@ -4,12 +4,12 @@ import asyncio
 import logging
 import queue
 import threading
+from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import dataclass
-from typing import Callable, Protocol
+from typing import Protocol
 
 from app.protocol import KeyboardCommand
-
 
 logger = logging.getLogger(__name__)
 
@@ -114,7 +114,9 @@ class KeyboardWorker:
         if not self._ready.wait(timeout):
             raise RuntimeError("Keyboard worker did not start within the expected time.")
         if self._startup_error is not None:
-            raise RuntimeError("Unable to initialise the keyboard backend.") from self._startup_error
+            raise RuntimeError(
+                "Unable to initialise the keyboard backend."
+            ) from self._startup_error
 
     async def execute(self, command: KeyboardCommand) -> None:
         if not self._started:

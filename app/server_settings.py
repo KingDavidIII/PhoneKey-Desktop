@@ -17,7 +17,7 @@ class ServerSettings:
     log_level: str
 
     @classmethod
-    def from_app_settings(cls, settings: AppSettings) -> "ServerSettings":
+    def from_app_settings(cls, settings: AppSettings) -> ServerSettings:
         return cls(
             host="0.0.0.0",
             port=settings.port,

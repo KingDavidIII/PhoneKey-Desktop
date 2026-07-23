@@ -4,7 +4,6 @@ import os
 import sys
 from pathlib import Path
 
-
 APP_NAME = "PhoneKey"
 APP_PUBLISHER = "King David Labs"
 

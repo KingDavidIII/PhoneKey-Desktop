@@ -6,7 +6,6 @@ from pathlib import Path
 
 from app.bootstrap import app_data_dir
 
-
 LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
 
 

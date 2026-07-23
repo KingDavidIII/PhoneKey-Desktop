@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -17,7 +17,6 @@ from app.protocol import KeyboardCommand
 from app.security import TokenBucket, origin_matches_host, token_matches
 from app.server_settings import ServerSettings
 from app.services.keyboard import KeyboardWorker
-
 
 logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -46,7 +45,7 @@ def create_app(
     connected_clients: set[int] = set()
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI):
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         worker.start()
         logger.info("Keyboard worker started.")
         _emit(event_callback, "keyboard_ready")

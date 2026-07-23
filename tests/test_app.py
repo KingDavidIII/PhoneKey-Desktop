@@ -39,7 +39,9 @@ def test_websocket_rejects_invalid_token() -> None:
     worker = KeyboardWorker(backend_factory=FakeKeyboardBackend)
     with TestClient(create_app(settings(), keyboard_worker=worker)) as client:
         try:
-            with client.websocket_connect("/ws?token=wrong", headers={"origin": "http://testserver"}):
+            with client.websocket_connect(
+                "/ws?token=wrong", headers={"origin": "http://testserver"}
+            ):
                 raise AssertionError("Connection should have been rejected")
         except Exception:
             pass
@@ -47,23 +49,25 @@ def test_websocket_rejects_invalid_token() -> None:
 
 def test_websocket_accepts_valid_keyboard_command() -> None:
     worker = KeyboardWorker(backend_factory=FakeKeyboardBackend)
-    with TestClient(create_app(settings(), keyboard_worker=worker)) as client:
-        with client.websocket_connect(
+    with (
+        TestClient(create_app(settings(), keyboard_worker=worker)) as client,
+        client.websocket_connect(
             f"/ws?token={'a' * 40}",
             headers={"origin": "http://testserver"},
-        ) as websocket:
-            ready = websocket.receive_json()
-            assert ready["type"] == "session.ready"
-            websocket.send_json(
-                {
-                    "version": 1,
-                    "type": "keyboard.input",
-                    "request_id": 1,
-                    "action": "key",
-                    "key": "enter",
-                    "modifiers": [],
-                }
-            )
-            acknowledgement = websocket.receive_json()
+        ) as websocket,
+    ):
+        ready = websocket.receive_json()
+        assert ready["type"] == "session.ready"
+        websocket.send_json(
+            {
+                "version": 1,
+                "type": "keyboard.input",
+                "request_id": 1,
+                "action": "key",
+                "key": "enter",
+                "modifiers": [],
+            }
+        )
+        acknowledgement = websocket.receive_json()
 
     assert acknowledgement == {"type": "keyboard.ack", "request_id": 1}

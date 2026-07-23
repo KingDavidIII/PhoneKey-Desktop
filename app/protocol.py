@@ -4,7 +4,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-
 Modifier = Literal["shift", "ctrl", "alt"]
 Action = Literal["type", "key"]
 
@@ -53,7 +52,7 @@ class KeyboardCommand(BaseModel):
         return value
 
     @model_validator(mode="after")
-    def validate_action_payload(self) -> "KeyboardCommand":
+    def validate_action_payload(self) -> KeyboardCommand:
         if self.action == "key":
             if len(self.key) != 1 and self.key not in SUPPORTED_NAMED_KEYS:
                 raise ValueError(f"Unsupported key: {self.key!r}.")

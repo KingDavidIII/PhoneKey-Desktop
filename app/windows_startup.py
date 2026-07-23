@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import os
 import sys
+from contextlib import suppress
 from pathlib import Path
 
 from app.bootstrap import is_frozen
-
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALUE_NAME = "PhoneKey"
@@ -42,10 +42,8 @@ def set_launch_at_login(enabled: bool) -> None:
                 _startup_command(),
             )
         else:
-            try:
+            with suppress(FileNotFoundError):
                 winreg.DeleteValue(key, VALUE_NAME)
-            except FileNotFoundError:
-                pass
 
 
 def is_launch_at_login_enabled() -> bool:

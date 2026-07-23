@@ -35,7 +35,6 @@ from app.server_controller import ServerController
 from app.server_settings import ServerSettings
 from app.windows_startup import is_launch_at_login_enabled, set_launch_at_login
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -185,22 +184,14 @@ class MainWindow(QMainWindow):
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Fixed,
         )
-        self.url_label.setLineWrapMode(
-            QPlainTextEdit.LineWrapMode.WidgetWidth
-        )
-        self.url_label.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
-        self.url_label.setVerticalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
+        self.url_label.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+        self.url_label.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.url_label.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.url_label.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
             | Qt.TextInteractionFlag.TextSelectableByKeyboard
         )
-        self.url_label.setToolTip(
-            "Complete address used to connect your phone."
-        )
+        self.url_label.setToolTip("Complete address used to connect your phone.")
         pairing_layout.addWidget(self.url_label)
 
         pair_buttons = QHBoxLayout()
@@ -213,9 +204,7 @@ class MainWindow(QMainWindow):
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Fixed,
         )
-        self.copy_button.setToolTip(
-            "Copy the complete pairing address to the Windows clipboard."
-        )
+        self.copy_button.setToolTip("Copy the complete pairing address to the Windows clipboard.")
         self.copy_button.clicked.connect(self.copy_pairing_url)
 
         self.preview_button = QPushButton("Open phone UI")
@@ -224,9 +213,7 @@ class MainWindow(QMainWindow):
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Fixed,
         )
-        self.preview_button.setToolTip(
-            "Open the phone keyboard interface in this PC's browser."
-        )
+        self.preview_button.setToolTip("Open the phone keyboard interface in this PC's browser.")
         self.preview_button.clicked.connect(self.open_phone_ui)
 
         pair_buttons.addWidget(self.copy_button)
@@ -587,7 +574,7 @@ class MainWindow(QMainWindow):
         image.save(buffer, format="PNG")
 
         pixmap = QPixmap()
-        pixmap.loadFromData(buffer.getvalue(), "PNG")
+        pixmap.loadFromData(buffer.getvalue(), b"PNG")
 
         self.qr_label.setPixmap(
             pixmap.scaled(
